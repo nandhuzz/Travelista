@@ -45,6 +45,10 @@ func main() {
 	{
 		// Initialize handlers
 		authHandler := handlers.NewAuthHandler(db.DB, cfg)
+		destinationHandler := handlers.NewDestinationHandler(db.DB, cfg)
+		packageHandler := handlers.NewPackageHandler(db.DB, cfg)
+		bookingHandler := handlers.NewBookingHandler(db.DB, cfg)
+		paymentHandler := handlers.NewPaymentHandler(db.DB, cfg)
 
 		// Public routes
 		auth := v1.Group("/auth")
@@ -53,11 +57,50 @@ func main() {
 			auth.POST("/login", authHandler.Login)
 		}
 
+		// Public destination routes
+		destinations := v1.Group("/destinations")
+		{
+			destinations.GET("", destinationHandler.GetDestinations)
+			destinations.GET("/:id", destinationHandler.GetDestination)
+		}
+
+		// Public package routes
+		packages := v1.Group("/packages")
+		{
+			packages.GET("", packageHandler.GetPackages)
+			packages.GET("/:id", packageHandler.GetPackage)
+		}
+
 		// Protected routes
 		protected := v1.Group("")
 		protected.Use(middleware.AuthMiddleware(cfg))
 		{
+			// Auth routes
 			protected.GET("/auth/me", authHandler.GetMe)
+
+			// Destination management (Admin/Agent only)
+			protected.POST("/destinations", destinationHandler.CreateDestination)
+			protected.PUT("/destinations/:id", destinationHandler.UpdateDestination)
+			protected.DELETE("/destinations/:id", destinationHandler.DeleteDestination)
+
+			// Package management (Agent only)
+			protected.POST("/packages", packageHandler.CreatePackage)
+			protected.PUT("/packages/:id", packageHandler.UpdatePackage)
+			protected.DELETE("/packages/:id", packageHandler.DeletePackage)
+			protected.POST("/packages/:id/itinerary", packageHandler.AddItinerary)
+
+			// Booking routes
+			protected.POST("/bookings", bookingHandler.CreateBooking)
+			protected.GET("/bookings", bookingHandler.GetBookings)
+			protected.GET("/bookings/:id", bookingHandler.GetBooking)
+			protected.PUT("/bookings/:id/status", bookingHandler.UpdateBookingStatus)
+			protected.POST("/bookings/:id/cancel", bookingHandler.CancelBooking)
+
+			// Payment routes
+			protected.POST("/payments/initiate", paymentHandler.InitiatePayment)
+			protected.POST("/payments/verify", paymentHandler.VerifyPayment)
+			protected.GET("/payments/history", paymentHandler.GetPaymentHistory)
+			protected.POST("/payments/refund", paymentHandler.InitiateRefund)
 		}
 	}
 
