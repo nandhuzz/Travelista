@@ -110,8 +110,7 @@ travelista/
 
 - Node.js 18+
 - Go 1.21+
-- PostgreSQL 15+
-- Redis 7+
+- Docker & Docker Compose
 - pnpm 8+
 
 ### Installation
@@ -128,42 +127,59 @@ pnpm install
 ```
 
 3. **Set up environment variables**
-```bash
-# Copy example env files
-cp .env.example .env.local
-cp apps/api/.env.example apps/api/.env
 
-# Edit the files with your configuration
+Create `apps/web/.env.local`:
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
 
-4. **Start PostgreSQL and Redis**
-```bash
-docker-compose up -d postgres redis
+Create `apps/api/.env`:
+```env
+PORT=8080
+GIN_MODE=debug
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=travelista
+DB_PASSWORD=travelista123
+DB_NAME=travelista_db
+DB_SSLMODE=disable
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+CORS_ALLOWED_ORIGINS=http://localhost:3000
 ```
 
-5. **Run database migrations**
+4. **Start the database**
 ```bash
-cd apps/api
-make migrate-up
+docker-compose up -d
 ```
 
-6. **Start development servers**
+5. **Start the backend API**
 ```bash
-# Start all apps
+pnpm api
+```
+
+The API will start on `http://localhost:8080` and automatically create database tables.
+
+6. **Start the frontend** (in a new terminal)
+```bash
 pnpm dev
-
-# Or start individual apps
-pnpm web      # Web app on http://localhost:3000
-pnpm admin    # Admin on http://localhost:3001
-pnpm agent    # Agent portal on http://localhost:3002
-pnpm driver   # Driver app on http://localhost:3003
-pnpm api      # API on http://localhost:8080
 ```
+
+The web app will start on `http://localhost:3000`.
+
+### Testing Authentication
+
+1. Open `http://localhost:3000`
+2. Click "Sign Up" and create an account
+3. You'll be redirected to the dashboard
+4. Test logout and login functionality
+
+For detailed setup instructions, see the [Setup Guide](./docs/SETUP_GUIDE.md).
 
 ## 📚 Documentation
 
 Comprehensive documentation is available in the [`docs/`](./docs) directory:
 
+- [**Setup Guide**](./docs/SETUP_GUIDE.md) - Complete setup and testing instructions ⭐
 - [**Architecture**](./docs/ARCHITECTURE.md) - System architecture and design
 - [**Database Schema**](./docs/DATABASE_SCHEMA.md) - Complete database design with ER diagrams
 - [**API Documentation**](./docs/API_DOCUMENTATION.md) - RESTful API endpoints
@@ -280,12 +296,15 @@ This project is licensed under the MIT License - see the [LICENSE](./LICENSE) fi
 
 ## 🗺️ Roadmap
 
-### Phase 1: MVP (Months 1-4) ✅
-- [x] Authentication & user management
-- [x] Destination & package management
-- [x] Booking system
-- [x] Payment integration
-- [x] Agent & admin dashboards
+### Phase 1: MVP (Months 1-4) 🚧
+- [x] Project setup & monorepo structure
+- [x] Basic home layout UI
+- [x] User authentication flow (register, login, logout)
+- [x] Protected dashboard
+- [ ] Destination & package management
+- [ ] Booking system
+- [ ] Payment integration
+- [ ] Agent & admin dashboards
 
 ### Phase 2: Enhanced Features (Months 5-6)
 - [ ] Reviews & ratings
